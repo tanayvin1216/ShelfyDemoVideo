@@ -1,26 +1,28 @@
 /**
- * ShelfSight design tokens.
- * Aesthetic: warm editorial — paper-cream ground, ink type, trustworthy pantry green.
- * Amber = "needs a human check". Red = active recall. These two colors are load-bearing,
- * they encode the product's whole safety story, so they are never used decoratively.
+ * Shelfy design tokens.
+ * Aesthetic: warm editorial — paper-cream ground, warm charcoal type, pantry green.
+ * Palette pulled straight from the Shelfy mark: terracotta clay + cream + charcoal.
+ * clay = "needs a human check". red (oxblood) = active recall. These two warm tiers
+ * are load-bearing — they encode the product's safety story and are never decorative.
+ * (The `amber`/`amberSoft` keys are kept for call-site stability; the value is clay.)
  */
 
 export const COLORS = {
-  paper: "#F5F0E6", // warm cream ground
-  paperDeep: "#EDE6D6", // slightly deeper panel
-  ink: "#211D18", // near-black warm ink
-  inkSoft: "#5B544A", // secondary text
-  inkFaint: "#9A9285", // captions / meta
-  line: "#D8CFBC", // hairline rules
+  paper: "#EFE6D4", // warm cream ground (logo background)
+  paperDeep: "#E7DBC4", // slightly deeper panel
+  ink: "#2B2722", // warm charcoal (logo eye)
+  inkSoft: "#5A5349", // secondary text
+  inkFaint: "#9C9384", // captions / meta
+  line: "#D6CCB8", // hairline rules
 
-  green: "#2F6B43", // keep / safe / verdict
-  greenSoft: "#E2EBDF",
-  amber: "#C2761E", // needs a check
-  amberSoft: "#F4E6CF",
-  red: "#B23A2E", // recall — remove
-  redSoft: "#F2DAD3",
+  green: "#3D6B4E", // keep / safe / verdict
+  greenSoft: "#DDE7DC",
+  amber: "#B4533C", // clay / terracotta — needs a check (the brand accent)
+  amberSoft: "#ECD6C9",
+  red: "#7C2C20", // oxblood — active recall, remove
+  redSoft: "#E4C2B8",
 
-  ink90: "rgba(33,29,24,0.90)",
+  ink90: "rgba(43,39,34,0.90)",
 } as const;
 
 export const FONTS = {
