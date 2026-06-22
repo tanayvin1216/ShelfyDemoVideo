@@ -1,11 +1,11 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Stage, Kicker } from "../components/Stage";
 import { MediaSlot } from "../components/MediaSlot";
 import { AssetSlot } from "../theme/assets";
-import { COLORS, sec } from "../theme/theme";
+import { COLORS, FPS, sec } from "../theme/theme";
 import { SERIF, SANS } from "../theme/fonts";
-import { rise, fade, fadeInOut, countTo, EASE } from "../components/motion";
+import { rise, fade, fadeInOut, countTo, springScale } from "../components/motion";
 
 /**
  * 3:10–4:02 · Accuracy + the responsible-AI choice. We measured it.
@@ -58,8 +58,8 @@ export const Accuracy: React.FC = () => {
             </div>
             <div style={{ display: "flex", alignItems: "baseline", gap: 18, marginTop: 6 }}>
               <Hero72 frame={frame} />
-              <div style={{ fontFamily: SANS, fontSize: 22, color: COLORS.inkSoft, maxWidth: 340, lineHeight: 1.35 }}>
-                raw label reading. Good, not perfect — and that&rsquo;s not a typo.
+              <div style={{ fontFamily: SANS, fontSize: 22, color: COLORS.inkSoft, maxWidth: 320, lineHeight: 1.35 }}>
+                raw label reading. Good, not perfect — on purpose.
               </div>
             </div>
 
@@ -70,7 +70,7 @@ export const Accuracy: React.FC = () => {
                 frame={frame}
                 start={43}
                 accent
-                text={<>A wrong tag is more dangerous than no tag. So ShelfSight <b>never tells anyone a food is safe</b> — it shows what the label says, cites its source, and leaves the call to a human.</>}
+                text={<>A wrong tag is worse than no tag. So Shelfy <b>never says a food is safe</b> — it shows the label, cites the source, and leaves the call to a person.</>}
               />
             </div>
           </div>
@@ -104,7 +104,7 @@ const Stat: React.FC<{
 
 const Hero72: React.FC<{ frame: number }> = ({ frame }) => {
   const v = Math.round(countTo(frame, sec(23), sec(2), 0, 72));
-  const scale = interpolate(frame, [sec(22), sec(24)], [0.92, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE });
+  const scale = springScale(frame, sec(22), FPS, 0.86);
   return (
     <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 150, lineHeight: 0.95, color: COLORS.amber, transform: `scale(${scale})`, transformOrigin: "left bottom", letterSpacing: "-0.03em" }}>
       {v}%
