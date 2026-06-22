@@ -1,7 +1,7 @@
 import React from "react";
-import { AbsoluteFill, Sequence, useCurrentFrame, interpolate } from "remotion";
+import { AbsoluteFill, Sequence } from "remotion";
 import { SCENES, sec, COLORS } from "./theme/theme";
-import { EASE } from "./components/motion";
+import { useSceneFade } from "./components/motion";
 import { Hook } from "./scenes/Hook";
 import { Reframe } from "./scenes/Reframe";
 import { Pipeline } from "./scenes/Pipeline";
@@ -18,22 +18,14 @@ const SCENE_COMPONENTS: Record<string, React.FC> = {
   close: Close,
 };
 
-const XFADE = 0.6; // seconds of overlap between scenes
-
 /**
- * Wraps a scene so it fades up at its start and out at its end. The short
- * cross-dissolve hides scene seams — no hard cuts, no flash frames.
+ * Each scene fades itself in/out within its own window via useSceneFade (which
+ * reads the Sequence-local frame + duration). Sequences are placed back-to-back
+ * with NO overlap, so the timeline never renders two scenes at once — the result
+ * reads as clean dissolves, with zero ghosting.
  */
-const SceneWrap: React.FC<{ durationSec: number; children: React.ReactNode }> = ({ durationSec, children }) => {
-  const frame = useCurrentFrame();
-  const total = sec(durationSec);
-  const r = sec(XFADE);
-  const opacity = interpolate(
-    frame,
-    [0, r, total - r, total],
-    [0, 1, 1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE }
-  );
+const SceneWrap: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const opacity = useSceneFade(14, 14);
   return <AbsoluteFill style={{ opacity }}>{children}</AbsoluteFill>;
 };
 
@@ -45,12 +37,10 @@ export const ShelfSightVideo: React.FC = () => {
         const Comp = SCENE_COMPONENTS[s.id];
         const from = cursor;
         const dur = sec(s.seconds);
-        // Overlap each scene start by XFADE so the dissolves cross, not stack on black.
-        const start = Math.max(0, from - (cursor === 0 ? 0 : sec(XFADE)));
         cursor += dur;
         return (
-          <Sequence key={s.id} from={start} durationInFrames={dur + sec(XFADE)} name={s.label}>
-            <SceneWrap durationSec={s.seconds}>
+          <Sequence key={s.id} from={from} durationInFrames={dur} name={s.label}>
+            <SceneWrap>
               <Comp />
             </SceneWrap>
           </Sequence>

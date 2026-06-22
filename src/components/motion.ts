@@ -1,4 +1,4 @@
-import { interpolate, Easing } from "remotion";
+import { interpolate, Easing, useCurrentFrame, useVideoConfig } from "remotion";
 
 /**
  * Shared easing + helpers. Centralizing these is what keeps the film coherent:
@@ -66,6 +66,23 @@ export const progress = (
   easing = EASE
 ): number =>
   interpolate(frame, [start, start + duration], [0, 1], { ...clampOpts, easing });
+
+/**
+ * Whole-scene fade: up over the first `inFrames`, down over the last `outFrames`,
+ * using the Sequence-local frame + duration. Every scene transitions identically
+ * without knowing its absolute timeline position — clean dissolves, never two
+ * scenes fighting for the same frame.
+ */
+export const useSceneFade = (inFrames = 14, outFrames = 14): number => {
+  const frame = useCurrentFrame();
+  const { durationInFrames } = useVideoConfig();
+  return interpolate(
+    frame,
+    [0, inFrames, durationInFrames - outFrames, durationInFrames],
+    [0, 1, 1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE }
+  );
+};
 
 /** Animate a number from a→b across a window. */
 export const countTo = (

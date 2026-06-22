@@ -2,6 +2,8 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
 import { Stage, Kicker } from "../components/Stage";
 import { MediaSlot } from "../components/MediaSlot";
+import { Figure } from "../components/Figure";
+import { Person, Crowd } from "../components/Illustrations";
 import { ASSETS } from "../theme/assets";
 import { COLORS, sec } from "../theme/theme";
 import { SERIF, SANS } from "../theme/fonts";
@@ -20,8 +22,18 @@ export const Close: React.FC = () => {
       {/* Impact movement */}
       <AbsoluteFill style={{ opacity: 1 - fade(frame, sec(21), 14), padding: 90, flexDirection: "row", gap: 70, alignItems: "center" }}>
         <div style={{ flex: "0 0 44%" }}>
-          <div style={{ borderRadius: 20, overflow: "hidden", height: 540 }}>
-            <MediaSlot slot="grandsonShelf" label="The grandson, back at the shelf" hint="Photo or clip" />
+          <div style={{ height: 540, position: "relative" }}>
+            <Figure slot="grandsonShelf">
+              <div style={{ position: "relative", display: "flex", alignItems: "flex-end", justifyContent: "center", width: "100%", height: "100%" }}>
+                {/* pantry line behind, grandson in front */}
+                <div style={{ position: "absolute", left: 30, bottom: 40, opacity: 0.5 }}>
+                  <Crowd count={4} baseHeight={150} />
+                </div>
+                <div style={{ position: "relative" }}>
+                  <Person height={380} color={COLORS.green} />
+                </div>
+              </div>
+            </Figure>
           </div>
         </div>
         <div style={{ flex: 1 }}>
