@@ -1,13 +1,12 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame, interpolate } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Stage, Kicker } from "../components/Stage";
 import { MediaSlot } from "../components/MediaSlot";
 import { Figure } from "../components/Figure";
 import { Person, Crowd } from "../components/Illustrations";
-import { ASSETS } from "../theme/assets";
-import { COLORS, sec } from "../theme/theme";
+import { COLORS, FPS, sec } from "../theme/theme";
 import { SERIF, SANS } from "../theme/fonts";
-import { rise, fade, fadeInOut, EASE } from "../components/motion";
+import { rise, fade, fadeInOut, springScale } from "../components/motion";
 
 /**
  * 4:02–4:32 · Impact + close. The minute-per-item check that never happened,
@@ -43,14 +42,14 @@ export const Close: React.FC = () => {
 
           {/* time contrast */}
           <div style={{ display: "flex", alignItems: "center", gap: 30, marginTop: 28 }}>
-            <TimeBlock frame={frame} start={1.5} big="~1 min" small="per item — reading every ingredient, looking up every recall" muted />
+            <TimeBlock frame={frame} start={1.5} big="~1 min" small="per item — every ingredient, every recall" muted />
             <div style={{ opacity: fade(frame, sec(3.5)), fontFamily: SERIF, fontSize: 50, color: COLORS.inkFaint }}>→</div>
-            <TimeBlock frame={frame} start={4} big="seconds" small="and in real life, that check just never happened before" color={COLORS.green} />
+            <TimeBlock frame={frame} start={4} big="seconds" small="the check that never happened before" color={COLORS.green} />
           </div>
 
-          <div style={{ ...rise(frame, sec(9)), opacity: fadeInOut(frame, sec(9), sec(20), 14), fontFamily: SERIF, fontSize: 42, lineHeight: 1.2, color: COLORS.ink, marginTop: 44, maxWidth: 640, letterSpacing: "-0.015em" }}>
-            The pantry moves faster, the food going out is safer — and that grandson finally sees{" "}
-            <span style={{ fontStyle: "italic", color: COLORS.green }}>what&rsquo;s on the shelf, and what&rsquo;s in it.</span>
+          <div style={{ ...rise(frame, sec(9)), opacity: fadeInOut(frame, sec(9), sec(20), 14), fontFamily: SERIF, fontSize: 44, lineHeight: 1.2, color: COLORS.ink, marginTop: 44, maxWidth: 600, letterSpacing: "-0.015em" }}>
+            Faster shelves, safer food — and the grandson finally sees{" "}
+            <span style={{ color: COLORS.green, fontWeight: 600 }}>what&rsquo;s in it.</span>
           </div>
         </div>
       </AbsoluteFill>
@@ -80,42 +79,34 @@ const TimeBlock: React.FC<{ frame: number; start: number; big: string; small: st
 const TaglineCard: React.FC<{ frame: number }> = ({ frame }) => {
   const local = frame - sec(21);
   const op = fade(local, 0, 18);
-  const scale = interpolate(local, [0, sec(2)], [0.96, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE });
-
-  // If a logo image is supplied, show it; otherwise render the typographic wordmark.
-  const hasLogo = Boolean(ASSETS.logoCard.file);
+  // The mark lands with a spring; the wordmark and tagline follow, staggered.
+  const markScale = springScale(local, 0, FPS, 0.8);
+  const wordIn = fade(local, sec(0.5), 16);
 
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: op }}>
-      <div style={{ transform: `scale(${scale})`, textAlign: "center" }}>
-        {hasLogo ? (
-          <div style={{ width: 520, height: 240 }}>
-            <MediaSlot slot="logoCard" label="Logo / tagline" hint="" fit="contain" background="transparent" radius={0} />
-          </div>
-        ) : (
-          <>
-            <div style={{ display: "flex", alignItems: "center", gap: 18, justifyContent: "center" }}>
-              <Mark />
-              <div style={{ fontFamily: SERIF, fontWeight: 600, fontSize: 92, color: COLORS.ink, letterSpacing: "-0.03em" }}>
-                ShelfSight
-              </div>
-            </div>
-          </>
-        )}
-        <div style={{ opacity: fade(local, sec(1.4)), fontFamily: SERIF, fontStyle: "italic", fontSize: 34, color: COLORS.inkSoft, marginTop: 22, maxWidth: 720, lineHeight: 1.3 }}>
+      <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center" }}>
+        <div style={{ width: 188, height: 188, transform: `scale(${markScale})` }}>
+          <MediaSlot slot="logoCard" label="Shelfy" hint="" fit="contain" background="transparent" radius={0} />
+        </div>
+        <div
+          style={{
+            opacity: wordIn,
+            transform: `translateY(${(1 - wordIn) * 14}px)`,
+            fontFamily: SERIF,
+            fontWeight: 600,
+            fontSize: 100,
+            color: COLORS.ink,
+            letterSpacing: "-0.03em",
+            marginTop: 14,
+          }}
+        >
+          Shelfy
+        </div>
+        <div style={{ opacity: fade(local, sec(1.4)), fontFamily: SANS, fontSize: 26, letterSpacing: "0.02em", color: COLORS.inkSoft, marginTop: 18, maxWidth: 640, lineHeight: 1.4 }}>
           The pantry shelf, read for the people who count on it.
         </div>
       </div>
     </AbsoluteFill>
   );
 };
-
-const Mark: React.FC = () => (
-  // Simple emblem: a shelf line with a "read" tick. Not a placeholder — a real wordmark glyph.
-  <div style={{ width: 76, height: 76, borderRadius: 18, background: COLORS.green, display: "flex", alignItems: "center", justifyContent: "center" }}>
-    <div style={{ width: 38, height: 38, borderRadius: 6, border: `3px solid ${COLORS.paper}`, position: "relative" }}>
-      <div style={{ position: "absolute", left: 7, top: 16, width: 9, height: 3, background: COLORS.paper, transform: "rotate(45deg)" }} />
-      <div style={{ position: "absolute", left: 12, top: 14, width: 16, height: 3, background: COLORS.paper, transform: "rotate(-50deg)" }} />
-    </div>
-  </div>
-);
