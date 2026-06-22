@@ -77,9 +77,8 @@ export const Reframe: React.FC = () => {
             <Headline>
               A web search <Strike>can&rsquo;t</Strike> fix it.
             </Headline>
-            <div style={{ fontFamily: SANS, fontSize: 24, lineHeight: 1.5, color: COLORS.inkSoft, maxWidth: 640, marginTop: 22 }}>
-              No engine knows what&rsquo;s on this exact shelf right now — or whether it just got
-              recalled.
+            <div style={{ fontFamily: SANS, fontSize: 24, lineHeight: 1.5, color: COLORS.inkSoft, maxWidth: 560, marginTop: 22 }}>
+              No engine knows what&rsquo;s on this shelf — or what just got recalled.
             </div>
           </Beat>
         </div>
@@ -112,7 +111,7 @@ const Headline: React.FC<{ children: React.ReactNode; size?: number }> = ({ chil
 );
 
 const Italic: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontStyle: "italic", color: COLORS.green }}>{children}</span>
+  <span style={{ color: COLORS.green, fontWeight: 600 }}>{children}</span>
 );
 
 const Strike: React.FC<{ children: React.ReactNode }> = ({ children }) => (
