@@ -1,0 +1,24 @@
+{
+  "name": "shelfsight-pitch-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShelfSight pitch video — rendered with Remotion (deterministic, glitch-free MP4)",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "remotion render ShelfSight out/shelfsight-pitch.mp4 --concurrency=4",
+    "render:hq": "remotion render ShelfSight out/shelfsight-pitch.mp4 --crf=16 --concurrency=4",
+    "still": "remotion still ShelfSight out/frame.png",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/google-fonts": "^4.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.0",
+    "@remotion/cli": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.4.0"
+  }
+}
