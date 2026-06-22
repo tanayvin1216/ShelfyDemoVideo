@@ -44,7 +44,7 @@ export const Pipeline: React.FC = () => {
             maxWidth: 1100,
           }}
         >
-          Behind one photo is a <span style={{ fontStyle: "italic", color: COLORS.green }}>pipeline</span> — not a single prompt.
+          Behind one photo is a <span style={{ color: COLORS.green, fontWeight: 600 }}>pipeline</span> — not a single prompt.
         </div>
 
         <div style={{ flex: 1, display: "flex", gap: 64, marginTop: 50 }}>
@@ -375,7 +375,7 @@ const HumanPanel: React.FC<{ local: number }> = ({ local }) => (
       <span style={{ fontSize: 26, color: COLORS.inkFaint }}>→</span>
       <Pill text="A human" color={COLORS.ink} solid />
     </div>
-    <div style={{ opacity: fade(local, sec(1.6)), fontFamily: SERIF, fontStyle: "italic", fontSize: 26, color: COLORS.ink, textAlign: "center", maxWidth: 420, lineHeight: 1.3 }}>
+    <div style={{ opacity: fade(local, sec(1.6)), fontFamily: SERIF, fontSize: 26, color: COLORS.ink, textAlign: "center", maxWidth: 420, lineHeight: 1.3 }}>
       When it&rsquo;s unsure, it escalates — instead of guessing.
     </div>
   </div>
