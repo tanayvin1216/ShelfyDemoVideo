@@ -1,5 +1,5 @@
 import React from "react";
-import { Sequence, useCurrentFrame, useVideoConfig, interpolate } from "remotion";
+import { Sequence, useCurrentFrame, useVideoConfig, interpolate, spring } from "remotion";
 import { EASE } from "./motion";
 
 /**
@@ -31,7 +31,7 @@ const BeatInner: React.FC<{ rise: number; style?: React.CSSProperties; children:
   children,
 }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { durationInFrames, fps } = useVideoConfig();
   const FADE = 11;
   const opacity = interpolate(
     frame,
@@ -39,11 +39,9 @@ const BeatInner: React.FC<{ rise: number; style?: React.CSSProperties; children:
     [0, 1, 1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: EASE }
   );
-  const y = interpolate(frame, [0, FADE], [rise, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: EASE,
-  });
+  // Spring settle on entry (slight overshoot = authored weight); clean eased fade handles exit.
+  const enter = spring({ frame, fps, config: { damping: 18, stiffness: 120, mass: 0.9 } });
+  const y = (1 - enter) * rise;
   return (
     <div style={{ position: "absolute", opacity, transform: `translateY(${y}px)`, ...style }}>
       {children}
