@@ -29,7 +29,7 @@ const SceneWrap: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <AbsoluteFill style={{ opacity }}>{children}</AbsoluteFill>;
 };
 
-export const ShelfSightVideo: React.FC = () => {
+export const ShelfyVideo: React.FC = () => {
   let cursor = 0;
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.paper }}>
