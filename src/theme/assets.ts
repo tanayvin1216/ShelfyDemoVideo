@@ -38,7 +38,7 @@ export const ASSETS = {
   extractionBars: c(null), // 01_extraction_accuracy.png
 
   // --- Scene 6: Close ---
-  logoCard: m(null), // logo / tagline card (optional; we render a typographic one if null)
+  logoCard: m("logo.png"), // Shelfy mark, rendered at the close
 } satisfies Record<string, AssetRef>;
 
 export type AssetSlot = keyof typeof ASSETS;
