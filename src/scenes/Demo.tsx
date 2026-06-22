@@ -4,9 +4,9 @@ import { Stage, Kicker } from "../components/Stage";
 import { MediaSlot } from "../components/MediaSlot";
 import { PhoneFrame } from "../components/PhoneFrame";
 import { AssetSlot } from "../theme/assets";
-import { COLORS, sec } from "../theme/theme";
+import { COLORS, FPS, sec } from "../theme/theme";
 import { SERIF, SANS } from "../theme/fonts";
-import { rise, fade, fadeInOut, EASE } from "../components/motion";
+import { rise, fade, fadeInOut, springRise } from "../components/motion";
 
 /**
  * 2:05–3:10 · Demo. Home → Scan → Sort (the three flags) → Find food.
@@ -48,14 +48,19 @@ export const Demo: React.FC = () => {
           </div>
         </div>
 
-        {/* Annotation column */}
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          {/* Step caption */}
-          <Caption frame={frame} inS={0.5} outS={6.5} text="A volunteer opens the app and picks Sort donations." />
-          <Caption frame={frame} inS={7.5} outS={14.5} text="They photograph a label — and the donations come back sorted." />
+        {/* Annotation column — each time-exclusive state is its own centered layer */}
+        <div style={{ flex: 1, position: "relative" }}>
+          {/* Step captions */}
+          <Layer>
+            <Caption frame={frame} inS={0.5} outS={6.5} text="A volunteer opens the app and picks Sort donations." />
+          </Layer>
+          <Layer>
+            <Caption frame={frame} inS={7.5} outS={14.5} text="They photograph a label — and the donations come back sorted." />
+          </Layer>
 
           {/* Sort flags */}
-          <div style={{ position: "relative" }}>
+          <Layer>
+          <div style={{ position: "relative", height: 560, width: 640 }}>
             <FlagCard
               frame={frame}
               inS={16}
@@ -76,7 +81,7 @@ export const Demo: React.FC = () => {
               soft={COLORS.redSoft}
               item="Infant formula"
               reason="Matched an active federal recall."
-              y={150}
+              y={166}
               emphasize
             />
             <FlagCard
@@ -88,12 +93,12 @@ export const Demo: React.FC = () => {
               soft={COLORS.amberSoft}
               item="Peanut butter crackers"
               reason="Tagged from the ingredient list, words cited."
-              y={300}
+              y={332}
             />
             <div
               style={{
                 position: "absolute",
-                top: 420,
+                top: 498,
                 opacity: fadeInOut(frame, sec(38), sec(42), 12),
                 fontFamily: SANS,
                 fontSize: 22,
@@ -102,25 +107,32 @@ export const Demo: React.FC = () => {
                 lineHeight: 1.45,
               }}
             >
-              Every one waits for a volunteer to clear it.{" "}
               <span style={{ color: COLORS.ink, fontWeight: 700 }}>
                 Nothing reaches a family on the AI&rsquo;s word alone.
               </span>
             </div>
           </div>
+          </Layer>
 
           {/* Family side */}
-          <FamilySide frame={frame} />
+          <Layer>
+            <FamilySide frame={frame} />
+          </Layer>
         </div>
       </AbsoluteFill>
     </Stage>
   );
 };
 
+const Layer: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <AbsoluteFill style={{ display: "flex", alignItems: "flex-start", justifyContent: "center" }}>
+    {children}
+  </AbsoluteFill>
+);
+
 const Caption: React.FC<{ frame: number; inS: number; outS: number; text: string }> = ({ frame, inS, outS, text }) => (
   <div
     style={{
-      position: "absolute",
       opacity: fadeInOut(frame, sec(inS), sec(outS), 12),
       fontFamily: SERIF,
       fontSize: 44,
@@ -147,11 +159,8 @@ const FlagCard: React.FC<{
   emphasize?: boolean;
 }> = ({ frame, inS, outS, verdict, color, soft, item, reason, y, emphasize }) => {
   const op = fadeInOut(frame, sec(inS), sec(outS), 12);
-  const enter = interpolate(frame, [sec(inS), sec(inS + 0.8)], [26, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: EASE,
-  });
+  // Spring settle on entry; fadeInOut still owns the exit.
+  const enter = springRise(frame, sec(inS), FPS, 24);
   // The recalled item gets a slow, deliberate emphasis pulse on its border.
   const pulse = emphasize ? 0.5 + 0.5 * Math.sin((frame - sec(inS)) / 18) : 0;
   return (
@@ -160,7 +169,7 @@ const FlagCard: React.FC<{
         position: "absolute",
         top: y,
         opacity: op,
-        transform: `translateX(${enter}px)`,
+        transform: enter.transform,
         width: 640,
         background: soft,
         border: `${emphasize ? 2.5 : 1.5}px solid ${color}`,
@@ -181,7 +190,7 @@ const FlagCard: React.FC<{
 const FamilySide: React.FC<{ frame: number }> = ({ frame }) => {
   const op = fade(frame, sec(44));
   return (
-    <div style={{ position: "absolute", opacity: op }}>
+    <div style={{ opacity: op }}>
       {/* Spoken request bubble */}
       <div
         style={{
@@ -190,7 +199,6 @@ const FamilySide: React.FC<{ frame: number }> = ({ frame }) => {
           background: COLORS.ink,
           color: COLORS.paper,
           fontFamily: SERIF,
-          fontStyle: "italic",
           fontSize: 32,
           padding: "16px 26px",
           borderRadius: "22px 22px 22px 4px",
@@ -199,9 +207,8 @@ const FamilySide: React.FC<{ frame: number }> = ({ frame }) => {
       >
         &ldquo;Allergic to peanuts, and vegetarian.&rdquo;
       </div>
-      <div style={{ ...rise(frame, sec(48)), fontFamily: SANS, fontSize: 22, color: COLORS.inkSoft, marginTop: 22, maxWidth: 620, lineHeight: 1.5 }}>
-        The shelf filters down to what actually fits — ingredients spelled out, so the family
-        decides for themselves.
+      <div style={{ ...rise(frame, sec(48)), fontFamily: SANS, fontSize: 22, color: COLORS.inkSoft, marginTop: 22, maxWidth: 560, lineHeight: 1.5 }}>
+        The shelf filters to what fits — the family decides.
       </div>
       {/* filtered result chips */}
       <div style={{ display: "flex", gap: 12, marginTop: 24, flexWrap: "wrap" }}>
