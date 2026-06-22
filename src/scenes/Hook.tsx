@@ -93,5 +93,5 @@ const BigLine: React.FC<{ children: React.ReactNode; size?: number; style?: Reac
 );
 
 const Em: React.FC<{ children: React.ReactNode; color: string }> = ({ children, color }) => (
-  <span style={{ color, fontStyle: "italic" }}>{children}</span>
+  <span style={{ color, fontWeight: 600 }}>{children}</span>
 );
