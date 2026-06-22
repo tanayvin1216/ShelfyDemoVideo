@@ -1,4 +1,4 @@
-import { interpolate, Easing, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, spring, Easing, useCurrentFrame, useVideoConfig } from "remotion";
 
 /**
  * Shared easing + helpers. Centralizing these is what keeps the film coherent:
@@ -27,6 +27,43 @@ export const rise = (
     easing: EASE,
   });
   return { opacity, transform: `translateY(${y}px)` };
+};
+
+/**
+ * Spring entrance — opacity + upward settle with a touch of weight and overshoot.
+ * Use this (not `rise`) for the hero element of a scene: the spring's slight overshoot
+ * is what makes motion read as authored rather than machine-eased.
+ */
+export const springRise = (
+  frame: number,
+  start: number,
+  fps: number,
+  distance = 30
+): { opacity: number; transform: string } => {
+  const p = spring({
+    frame: frame - start,
+    fps,
+    config: { damping: 16, stiffness: 110, mass: 0.9 },
+  });
+  return {
+    opacity: interpolate(p, [0, 0.6], [0, 1], { extrapolateRight: "clamp" }),
+    transform: `translateY(${(1 - p) * distance}px)`,
+  };
+};
+
+/** Spring scale (with overshoot) for a number/emblem that should land with impact. */
+export const springScale = (
+  frame: number,
+  start: number,
+  fps: number,
+  from = 0.9
+): number => {
+  const p = spring({
+    frame: frame - start,
+    fps,
+    config: { damping: 12, stiffness: 130, mass: 0.8 },
+  });
+  return from + (1 - from) * p;
 };
 
 /** Pure fade. */
